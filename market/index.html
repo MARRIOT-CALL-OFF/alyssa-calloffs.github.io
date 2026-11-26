@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Market</title>
+<meta name="theme-color" content="#EA9999">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Market">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/* Layout: phone-first. Soft rose header, one scrolling list, tab bar pinned at the bottom, slide-up sheet for editing. */
+:root{
+  color-scheme:light;
+  --rose:#EA9999; --rose-deep:#B5474B; --rose-dark:#7A2B30; --rose-soft:#FBE4E2; --peach:#F7DCCB; --cream:#FFF8F5;
+  --ink:#3A1E21; --muted:#7B5C5F; --line:rgba(122,43,48,.16); --card:rgba(255,255,255,.86);
+  --ok:#2E7D4F; --ok-soft:#DDF0E3; --low:#9A5B00; --low-soft:#FFE7A8; --out:#C23B37; --out-soft:#FBD9D6; --none:#6B6466; --none-soft:#E7E2E2;
+  --radius:16px; --shadow:0 1px 2px rgba(122,43,48,.08),0 6px 18px rgba(122,43,48,.10);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;font-family:var(--font);font-size:17px;line-height:1.4;color:var(--ink);
+  background:#F6CFCB;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(120% 60% at 0% 0%,#FBE4E2 0%,rgba(251,228,226,0) 60%),
+             radial-gradient(90% 55% at 100% 30%,#F9DFCC 0%,rgba(249,223,204,0) 65%),
+             linear-gradient(165deg,#F4BDBB 0%,#EFAFAE 40%,#F3C6B4 100%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--rose-dark);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top,0px);
+  background:linear-gradient(135deg,#EA9999 0%,#E58B90 55%,#EFA58F 100%);color:#fff;box-shadow:0 2px 10px rgba(122,43,48,.22)}
+header.top .wrap{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:10px}
+.brand{flex:1;min-width:0}
+.brand h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em;text-shadow:0 1px 0 rgba(122,43,48,.25)}
+.sync{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;background:rgba(255,255,255,.26);border:0;color:#fff;border-radius:999px;padding:7px 12px;max-width:60vw}
+.sync i{width:9px;height:9px;border-radius:50%;background:#fff;flex:none}
+.sync.wait i{background:#FFE08A}.sync.off i{background:#7A2B30}.sync span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+main{padding-top:14px;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+.view{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.7);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:14px}
+h2{margin:0;font-size:19px;font-weight:800}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.count{border:2px solid transparent;border-radius:14px;padding:9px 4px 8px;text-align:center;background:var(--card);box-shadow:var(--shadow)}
+.count b{display:block;font-size:25px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.count span{font-size:12.5px;font-weight:700}
+.count.ok b,.count.ok span{color:var(--ok)}.count.low b,.count.low span{color:var(--low)}
+.count.out b,.count.out span{color:var(--out)}.count.none b,.count.none span{color:var(--none)}
+.count[aria-pressed="true"]{border-color:var(--rose-dark);background:#fff}
+
+.tools{display:flex;gap:8px}
+.search{flex:1;min-width:0;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;font-size:17px}
+.seg2{display:flex;background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:12px;padding:3px;flex:none}
+.seg2 button{border:0;background:none;border-radius:9px;padding:8px 11px;font-size:14.5px;font-weight:700;color:var(--muted)}
+.seg2 button[aria-pressed="true"]{background:var(--rose-deep);color:#fff}
+
+.group{overflow:hidden}
+.ghead{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:14px 14px 14px 0}
+.gbar{width:8px;align-self:stretch;border-radius:0 6px 6px 0;background:var(--vc,#B5474B);flex:none}
+.gname{font-size:20px;font-weight:800;color:var(--vc,#3A1E21)}
+.gmeta{font-size:14px;color:var(--muted);font-weight:600}
+.gmeta b{color:var(--out)}.gmeta em{color:var(--low);font-style:normal;font-weight:700}
+.chev{margin-left:auto;font-size:22px;color:var(--muted);transition:transform .15s}
+.group.open .chev{transform:rotate(90deg)}
+.gbody{border-top:1px solid var(--line)}
+
+.item{padding:12px 14px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.itop{display:flex;align-items:flex-start;gap:10px;width:100%;border:0;background:none;text-align:left;padding:0}
+.iname{font-size:18px;font-weight:700;flex:1;min-width:0;overflow-wrap:anywhere}
+.imeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:5px 0 9px;font-size:13.5px;color:var(--muted)}
+.vend{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13px;color:var(--vc);background:var(--vb);border-radius:999px;padding:3px 10px}
+.exp{font-weight:700;font-size:13px;border-radius:8px;padding:3px 8px;background:#fff;border:1px solid var(--line);white-space:nowrap;flex:none}
+.exp.soon{background:#FFD9B8;border-color:#E9A66B;color:#7A3D00}.exp.watch{background:#FFF1CC;border-color:#E6CF8C;color:#6B4A00}
+.exp.dead{background:var(--out);border-color:var(--out);color:#fff}
+.edit{font-size:13px;font-weight:700;color:var(--rose-deep);flex:none;padding-top:3px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:46px;font-size:15.5px;font-weight:800;color:var(--muted);padding:4px 2px}
+.seg button.ok[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg button.low[aria-pressed="true"]{background:#F2B01E;border-color:#D99A0B;color:#3A2600}
+.seg button.out[aria-pressed="true"]{background:var(--out);border-color:var(--out);color:#fff}
+.noord{margin-bottom:8px;font-size:13.5px;font-weight:700;color:var(--none);background:var(--none-soft);border-radius:8px;padding:5px 9px;display:inline-block}
+.addrow{display:block;width:100%;border:0;border-top:1px dashed var(--line);background:rgba(255,255,255,.5);padding:13px;font-weight:800;color:var(--rose-deep);font-size:15.5px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 15px;font-weight:800;font-size:15.5px}
+.btn.primary{background:var(--rose-deep);border-color:var(--rose-deep);color:#fff}
+.empty{text-align:center;padding:26px 14px;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}
+.days{font-weight:800;font-size:14px;white-space:nowrap}
+.erow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:12px 14px}
+.erow:last-child{border-bottom:0}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,250,248,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);backdrop-filter:blur(8px)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs button{position:relative;border:0;background:none;padding:9px 0 10px;font-size:12.5px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-current="page"]{color:var(--rose-deep)}
+.badge{position:absolute;top:4px;left:calc(50% + 8px);min-width:20px;height:20px;border-radius:10px;background:var(--out);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(58,30,33,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--cream);width:100%;max-width:640px;max-height:94vh;overflow-y:auto;border-radius:22px 22px 0 0;
+  padding:14px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto}
+.field{display:flex;flex-direction:column;gap:6px}
+.label{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.input{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 13px;width:100%;font-size:17px}
+textarea.input{min-height:74px;resize:vertical}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.choices button{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:48px;font-weight:800;font-size:15.5px;color:var(--muted)}
+.choices button.ok[aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.choices button.low[aria-pressed="true"]{background:#F2B01E;border-color:#D99A0B;color:#3A2600}
+.choices button.out[aria-pressed="true"]{background:var(--out);border-color:var(--out);color:#fff}
+.choices button.none[aria-pressed="true"]{background:var(--none);border-color:var(--none);color:#fff}
+.actions{display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));background:var(--cream);padding:10px 0}
+.note{font-size:14.5px;padding:10px 12px;border-radius:12px;background:var(--low-soft);color:#5C3900;font-weight:600}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--rose-dark);color:#fff;padding:11px 18px;border-radius:12px;font-weight:700;font-size:15px;max-width:90vw;text-align:center}
+.steps{margin:6px 0 0;padding-left:22px}.steps li{margin:4px 0}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .2s ease-out}@keyframes up{from{transform:translateY(26px);opacity:.6}}}
+@media (min-width:560px){.counts{gap:12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><h1>Market</h1></div>
+  <button class="sync" id="sync" type="button" aria-live="polite"><i></i><span id="syncText">Starting…</span></button>
+</div></header>
+<main><div class="wrap" id="main"></div></main>
+<nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs"></div></nav>
+<div id="sheetHost"></div>
+<div id="toastHost"></div>
+
+<script src="config.js"></script>
+<script src="seed.js"></script>
+<script>
+(function(){
+"use strict";
+const VERSION="1.0.0";
+const CFG=window.MARKET_CONFIG||{};
+const SEED=window.MARKET_SEED||{items:[],lists:{statuses:["In stock","Low","Sold out","No orders for now"],vendors:[],cats:[],soonDays:30,watchDays:90}};
+const KEY="market.v1";
+const ST={ok:"In stock",low:"Low",out:"Sold out",none:"No orders for now"};
+const QUICK=[["ok",ST.ok],["low",ST.low],["out",ST.out]];
+const VCOL={"Sysco":["#0B5394","#CFE2F3"],"Donohue":["#5B3F99","#D9D2E9"],"Travado":["#B45F06","#FCE5CD"],"Pepsi":["#134F5C","#D0E0E3"],"Decresantes":["#A64D79","#EAD1DC"]};
+const SPARE=[["#38761D","#D9EAD3"],["#7F6000","#FFF2CC"],["#741B47","#F4D7E6"],["#1C4587","#C9DAF8"],["#444444","#E6E6E6"]];
+
+/* ---------- saved on this phone ---------- */
+let S={items:[],lists:SEED.lists,outbox:[],name:"Alyssa",code:"",lastOk:0,seeded:false};
+const U={tab:"items",group:"vendor",filter:"",q:"",open:{},busy:false,err:"",form:null};
+function load(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){d=null}
+  if(d&&Array.isArray(d.items)){S=Object.assign(S,d)}
+  else{S.items=SEED.items.map(x=>Object.assign({},x));S.lists=JSON.parse(JSON.stringify(SEED.lists));S.seeded=true}
+  if(!S.lists||!S.lists.statuses)S.lists=JSON.parse(JSON.stringify(SEED.lists));
+  try{const u=new URL(location.href);const k=u.searchParams.get("k");if(k){S.code=k.trim().toUpperCase();u.searchParams.delete("k");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
+  save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=v=>String(v==null?"":v).trim();
+const same=(a,b)=>norm(a).toLowerCase()===norm(b).toLowerCase();
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function parseDay(s){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function daysLeft(s){const d=parseDay(s);if(!d)return null;const n=new Date();const t=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((d-t)/864e5)}
+function fmtDay(s){const d=parseDay(s);return d?(d.getMonth()+1)+"/"+d.getDate()+"/"+d.getFullYear():""}
+function expClass(n){if(n==null)return"";if(n<0)return"dead";if(n<=(S.lists.soonDays||30))return"soon";if(n<=(S.lists.watchDays||90))return"watch";return""}
+function leftText(n){return n<0?(n===-1?"1 day past":(-n)+" days past"):n===0?"today":n===1?"1 day left":n+" days left"}
+function vcol(v){if(VCOL[v])return VCOL[v];const i=Math.max(0,(S.lists.vendors||[]).filter(x=>!VCOL[x]).indexOf(v));return SPARE[i%SPARE.length]}
+function vstyle(v){const c=vcol(v);return `--vc:${c[0]};--vb:${c[1]}`}
+function skey(st){return same(st,ST.ok)?"ok":same(st,ST.low)?"low":same(st,ST.out)?"out":"none"}
+function device(){const u=navigator.userAgent||"";return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android phone":"Computer"}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+let tt;function toast(m){$("#toastHost").innerHTML=`<div class="toast" role="status">${esc(m)}</div>`;clearTimeout(tt);tt=setTimeout(()=>{$("#toastHost").innerHTML=""},2400)}
+function vendors(){const out=[...(S.lists.vendors||[])];S.items.forEach(i=>{if(i.vendor&&!out.some(v=>same(v,i.vendor)))out.push(i.vendor)});return out}
+function cats(){const out=[...(S.lists.cats||[])];S.items.forEach(i=>{if(i.cat&&!out.some(v=>same(v,i.cat)))out.push(i.cat)});return out}
+function count(k){return S.items.filter(i=>skey(i.status)===k).length}
+function byName(a,b){return a.name.localeCompare(b.name)}
+
+/* ---------- changes: saved here first, then sent to the master sheet ---------- */
+function applyFields(it,f){Object.keys(f).forEach(k=>{it[k]=f[k]})}
+function change(id,fields,isNew){
+  const now=new Date().toISOString();
+  let it=S.items.find(x=>x.id===id);
+  if(!it){it={id,name:"",cat:"",vendor:"",status:ST.ok,exp:"",other:"",notes:""};S.items.push(it)}
+  applyFields(it,fields);it.by=S.name;it.at=now;
+  S.outbox.push({op:uid("o"),type:isNew?"add":"set",id,fields,at:now,by:S.name});
+  save();render();sync();
+}
+function reapply(){S.outbox.forEach(o=>{let it=S.items.find(x=>x.id===o.id);if(!it){if(o.type!=="add")return;it={id:o.id,name:"",cat:"",vendor:"",status:ST.ok,exp:"",other:"",notes:""};S.items.push(it)}applyFields(it,o.fields)})}
+
+let timer=null,inFlight=false;
+function connected(){return !!(CFG.syncUrl&&S.code)}
+async function sync(manual){
+  if(!connected()){paintSync();return}
+  if(inFlight)return;
+  if(navigator.onLine===false){U.err="offline";paintSync();return}
+  inFlight=true;U.busy=true;paintSync();
+  const sending=S.outbox.slice();
+  try{
+    const res=await fetch(CFG.syncUrl,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({key:S.code,by:S.name,device:device(),app:VERSION,ops:sending})});
+    const data=await res.json();
+    if(!data||!data.ok)throw new Error(data&&data.error||"bad");
+    const done=new Set(sending.map(o=>o.op));
+    S.outbox=S.outbox.filter(o=>!done.has(o.op));
+    if(Array.isArray(data.items)){S.items=data.items;if(data.lists)S.lists=data.lists;reapply()}
+    S.lastOk=Date.now();S.seeded=false;U.err="";save();
+    if(manual)toast("Up to date with the master sheet");
+    if(!U.form)render();
+  }catch(e){
+    U.err=/code/i.test(String(e&&e.message))?"code":"net";
+    if(manual)toast(U.err==="code"?"That setup code didn't match":"Couldn't reach the sheet. Changes are saved here and will send later.");
+  }finally{
+    inFlight=false;U.busy=false;paintSync();
+    if(S.outbox.length&&U.err!=="code"){clearTimeout(timer);timer=setTimeout(sync,U.err?20000:300)}
+  }
+}
+function paintSync(){
+  const el=$("#sync"),tx=$("#syncText"),n=S.outbox.length;let cls="",t="";
+  if(!CFG.syncUrl){cls="off";t="Preview, not linked yet"}
+  else if(!S.code){cls="off";t="Needs setup code"}
+  else if(U.err==="code"){cls="off";t="Check setup code"}
+  else if(U.busy){cls="wait";t=n?"Sending "+n+"…":"Checking…"}
+  else if(n){cls="wait";t=n+" waiting to send"}
+  else if(U.err){cls="wait";t="Offline, saved here"}
+  else{t="Saved to sheet"}
+  el.className="sync "+cls;tx.textContent=t;
+}
+
+/* ---------- views ---------- */
+const ICON={items:'<path d="M4 7h16l-1.2 11a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8z"/><path d="M8.5 7a3.5 3.5 0 0 1 7 0"/>',
+  reorder:'<path d="M5 6h14M5 12h14M5 18h9"/><path d="M17 16l2 2 3-4"/>',
+  expiring:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.5l3 1.8M9 3h6"/>',
+  more:'<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>'};
+const TABS=[["items","Items"],["reorder","Reorder"],["expiring","Expiring"],["more","More"]];
+function expiringList(){return S.items.map(i=>({i,n:daysLeft(i.exp)})).filter(x=>x.n!=null&&x.n<=(S.lists.watchDays||90)).sort((a,b)=>a.n-b.n)}
+function renderTabs(){
+  const re=S.items.filter(i=>{const k=skey(i.status);return k==="out"||k==="low"}).length;
+  const soon=expiringList().filter(x=>x.n<=(S.lists.soonDays||30)).length;
+  const badge={reorder:re,expiring:soon};
+  $("#tabs").innerHTML=TABS.map(([k,l])=>`<button type="button" data-tab="${k}" ${U.tab===k?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${l}${badge[k]?`<span class="badge">${badge[k]}</span>`:""}</button>`).join("");
+}
+function expChip(it){const n=daysLeft(it.exp);if(n==null)return"";return `<span class="exp ${expClass(n)}">${n<0?"Expired ":"Exp "}${fmtDay(it.exp)}</span>`}
+function itemHTML(it,showVendor){
+  const k=skey(it.status);
+  return `<div class="item" data-id="${esc(it.id)}">
+    <button class="itop" type="button" data-edit="${esc(it.id)}" aria-label="Edit ${esc(it.name)}"><span class="iname">${esc(it.name)}</span>${expChip(it)}<span class="edit">Edit</span></button>
+    <div class="imeta">${showVendor?`<span class="vend" style="${vstyle(it.vendor)}">${esc(it.vendor||"No vendor")}</span>`:""}<span>${esc(it.cat)}</span>${it.other?`<span>also dated ${esc(it.other)}</span>`:""}</div>
+    ${k==="none"?`<div class="noord">No orders for now</div>`:""}
+    <div class="seg" role="group" aria-label="Status for ${esc(it.name)}">${QUICK.map(([c,l])=>`<button type="button" class="${c}" data-set="${esc(it.id)}" data-val="${esc(l)}" aria-pressed="${k===c}">${l}</button>`).join("")}</div>
+  </div>`;
+}
+function groupHTML(title,list,gkey,kind){
+  const open=!!U.open[gkey]||!!U.q||!!U.filter;
+  const out=list.filter(i=>skey(i.status)==="out").length,low=list.filter(i=>skey(i.status)==="low").length;
+  const st=kind==="vendor"?vstyle(title):"";
+  return `<section class="card group ${open?"open":""}" style="${st}">
+    <button class="ghead" type="button" data-group="${esc(gkey)}" aria-expanded="${open}"><span class="gbar"></span>
+      <span><span class="gname">${esc(title||"Not set")}</span><br><span class="gmeta">${list.length} item${list.length===1?"":"s"}${out?` · <b>${out} sold out</b>`:""}${low?` · <em>${low} low</em>`:""}</span></span><span class="chev" aria-hidden="true">›</span></button>
+    ${open?`<div class="gbody">${list.map(i=>itemHTML(i,kind!=="vendor")).join("")}<button class="addrow" type="button" data-add="${esc(kind)}:${esc(title)}">+ Add an item to ${esc(title||"this group")}</button></div>`:""}
+  </section>`;
+}
+function vItems(){
+  let list=S.items.slice();
+  if(U.filter)list=list.filter(i=>skey(i.status)===U.filter);
+  if(U.q){const q=U.q.toLowerCase();list=list.filter(i=>(i.name+" "+i.vendor+" "+i.cat).toLowerCase().includes(q))}
+  const keys=U.group==="vendor"?vendors():cats();
+  const field=U.group==="vendor"?"vendor":"cat";
+  const groups=keys.map(k=>[k,list.filter(i=>same(i[field],k)).sort(byName)]);
+  const loose=list.filter(i=>!keys.some(k=>same(i[field],k))).sort(byName);
+  if(loose.length)groups.push(["",loose]);
+  const shown=groups.filter(g=>g[1].length||(!U.q&&!U.filter));
+  const C=[["ok","In stock"],["low","Low"],["out","Sold out"],["none","No orders"]];
+  return `<div class="view">
+    <div class="counts">${C.map(([k,l])=>`<button type="button" class="count ${k}" data-filter="${k}" aria-pressed="${U.filter===k}"><b>${count(k)}</b><span>${l}</span></button>`).join("")}</div>
+    <div class="tools"><input class="search" id="q" type="search" placeholder="Search items" value="${esc(U.q)}" aria-label="Search items" autocomplete="off">
+      <div class="seg2" role="group" aria-label="Group by"><button type="button" data-groupby="vendor" aria-pressed="${U.group==="vendor"}">Vendor</button><button type="button" data-groupby="cat" aria-pressed="${U.group==="cat"}">Type</button></div></div>
+    ${U.filter||U.q?`<div class="row between small muted"><span>${list.length} item${list.length===1?"":"s"} shown</span><button class="btn" type="button" data-clear>Show everything</button></div>`:""}
+    <div id="groups" class="view">${shown.length&&list.length||(!U.q&&!U.filter)?shown.map(g=>groupHTML(g[0],g[1],field+":"+g[0],U.group)).join(""):`<div class="card empty"><b>Nothing matches</b>Try a different search or tap Show everything.</div>`}</div>
+  </div>`;
+}
+function vReorder(){
+  const list=S.items.filter(i=>{const k=skey(i.status);return k==="out"||k==="low"});
+  if(!list.length)return `<div class="view"><div class="card empty"><b>Nothing to reorder</b>Items marked Low or Sold out show up here, sorted by who you order them through.</div></div>`;
+  const vs=vendors().map(v=>[v,list.filter(i=>same(i.vendor,v)).sort(byName)]).filter(g=>g[1].length);
+  const loose=list.filter(i=>!vendors().some(v=>same(v,i.vendor)));if(loose.length)vs.push(["",loose]);
+  return `<div class="view"><div class="small muted" style="font-weight:600">${list.length} item${list.length===1?"":"s"} low or sold out. Tap In stock when it comes in.</div>
+    ${vs.map(([v,l])=>`<section class="card group open" style="${vstyle(v)}"><div class="ghead" style="padding-right:14px"><span class="gbar"></span><span><span class="gname">${esc(v||"No vendor")}</span><br><span class="gmeta">${l.length} to order</span></span><button class="btn" type="button" style="margin-left:auto" data-copy="${esc(v)}">Copy list</button></div>
+      <div class="gbody">${l.map(i=>itemHTML(i,false)).join("")}</div></section>`).join("")}</div>`;
+}
+function vExpiring(){
+  const list=expiringList();
+  if(!list.length)return `<div class="view"><div class="card empty"><b>Nothing expiring soon</b>Anything within ${S.lists.watchDays||90} days of its date shows up here.</div></div>`;
+  return `<div class="view"><div class="small muted" style="font-weight:600">Soonest first. Everything within ${S.lists.watchDays||90} days of its date.</div>
+    <section class="card">${list.map(({i,n})=>`<button class="erow" type="button" data-edit="${esc(i.id)}">
+      <span style="flex:1;min-width:0"><span class="iname" style="display:block">${esc(i.name)}</span><span class="imeta" style="margin:4px 0 0"><span class="vend" style="${vstyle(i.vendor)}">${esc(i.vendor)}</span><span>${esc(i.status)}</span>${i.other?`<span>also dated ${esc(i.other)}</span>`:""}</span></span>
+      <span style="text-align:right;flex:none"><span class="exp ${expClass(n)}">${fmtDay(i.exp)}</span><br><span class="days" style="color:${n<0?"var(--out)":"var(--muted)"}">${leftText(n)}</span></span></button>`).join("")}</section></div>`;
+}
+function vMore(){
+  const last=S.lastOk?new Date(S.lastOk).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"not yet";
+  const n=S.outbox.length;
+  return `<div class="view">
+    <section class="card pad"><h2>Master sheet</h2>
+      ${!CFG.syncUrl?`<p class="note" style="margin:10px 0 0">This is a preview. Changes are kept on this device only until the app is linked to the master sheet.</p>`
+        :`<p class="muted" style="margin:8px 0 10px">${n?`<b style="color:var(--low)">${n} change${n===1?"":"s"} waiting to send.</b> They are saved on this phone and go to the sheet when there's signal.`:"Everything here has been sent to the master sheet."}<br>Last check: ${esc(last)}</p>
+         <button class="btn primary" type="button" data-syncnow>Check the sheet now</button>`}
+    </section>
+    <section class="card pad"><h2>Your name</h2><p class="muted small" style="margin:6px 0 8px">Goes next to each change in the master sheet's history.</p>
+      <div class="row"><input class="input" id="nm" value="${esc(S.name)}" autocomplete="off" aria-label="Your name"><button class="btn" type="button" data-savename>Save</button></div></section>
+    ${CFG.syncUrl?`<section class="card pad"><h2>Setup code</h2><p class="muted small" style="margin:6px 0 8px">${S.code?"This phone has its code. Only change it if you were given a new one.":"Type the code you were given to link this phone to the master sheet."}</p>
+      <div class="row"><input class="input" id="code" value="${esc(S.code)}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Setup code"><button class="btn" type="button" data-savecode>Save</button></div></section>`:""}
+    <section class="card pad"><h2>Put it on your home screen</h2>
+      <ol class="steps muted"><li><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.</li><li><b>Android:</b> open it in Chrome, tap the menu, then Install app or Add to Home screen.</li></ol>
+      <p class="muted small" style="margin:8px 0 0">After that it opens like any other app, with or without signal.</p></section>
+    <p class="muted small" style="text-align:center;margin:0">Market ${VERSION} · ${S.items.length} items</p>
+  </div>`;
+}
+function render(){
+  renderTabs();paintSync();
+  const keep=document.activeElement&&document.activeElement.id==="q";
+  $("#main").innerHTML={items:vItems,reorder:vReorder,expiring:vExpiring,more:vMore}[U.tab]();
+  if(keep){const q=$("#q");if(q){q.focus();try{q.setSelectionRange(q.value.length,q.value.length)}catch(e){}}}
+}
+
+/* ---------- edit / add sheet ---------- */
+function openForm(it,preset){
+  U.form=it?{isNew:false,id:it.id,name:it.name,cat:it.cat,vendor:it.vendor,status:it.status,exp:it.exp,other:it.other,notes:it.notes}
+    :Object.assign({isNew:true,id:uid("N"),name:"",cat:"",vendor:"",status:ST.ok,exp:"",other:"",notes:""},preset||{});
+  U.form.orig=Object.assign({},U.form);
+  drawForm();try{history.pushState({sheet:1},"")}catch(e){}
+}
+function opt(list,val,label){const l=list.slice();if(val&&!l.some(x=>same(x,val)))l.push(val);return `<option value="">${label}</option>`+l.map(v=>`<option ${same(v,val)?"selected":""}>${esc(v)}</option>`).join("")+`<option value="__new">Add a new one…</option>`}
+function drawForm(){
+  const f=U.form,k=skey(f.status);
+  const CH=[["ok",ST.ok],["low",ST.low],["out",ST.out],["none",ST.none]];
+  $("#sheetHost").innerHTML=`<div class="scrim" data-scrim><div class="sheet" role="dialog" aria-modal="true" aria-label="${f.isNew?"Add an item":"Edit item"}">
+    <div class="grab"></div><div class="row between"><h2 style="font-size:21px">${f.isNew?"Add an item":"Edit item"}</h2><button class="btn" type="button" data-close>Close</button></div>
+    <div class="field"><label class="label" for="fName">Item name</label><input class="input" id="fName" value="${esc(f.name)}" autocomplete="off"></div>
+    <div class="field"><span class="label">Status</span><div class="choices">${CH.map(([c,l])=>`<button type="button" class="${c}" data-pick="${esc(l)}" aria-pressed="${k===c}">${l}</button>`).join("")}</div></div>
+    <div class="field"><label class="label" for="fExp">Expiration date</label><div class="row"><input class="input" id="fExp" type="date" value="${esc(f.exp)}"><button class="btn" type="button" data-nodate>No date</button></div></div>
+    <div class="field"><label class="label" for="fOther">Other dates on hand</label><input class="input" id="fOther" value="${esc(f.other)}" placeholder="e.g. a second batch dated 3/9/2027" autocomplete="off"></div>
+    <div class="field"><label class="label" for="fVendor">Ordered through</label><select class="input" id="fVendor">${opt(vendors(),f.vendor,"Pick one")}</select><input class="input" id="fVendorNew" placeholder="New vendor name" hidden></div>
+    <div class="field"><label class="label" for="fCat">Type</label><select class="input" id="fCat">${opt(cats(),f.cat,"Pick one")}</select><input class="input" id="fCatNew" placeholder="New type" hidden></div>
+    <div class="field"><label class="label" for="fNotes">Notes</label><textarea class="input" id="fNotes">${esc(f.notes)}</textarea></div>
+    <div id="formErr"></div>
+    <div class="actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="button" data-save>${f.isNew?"Add item":"Save"}</button></div>
+  </div></div>`;
+}
+function readForm(){const f=U.form;if(!f)return;
+  f.name=norm($("#fName").value);f.exp=$("#fExp").value||"";f.other=norm($("#fOther").value);f.notes=norm($("#fNotes").value);
+  const v=$("#fVendor").value,c=$("#fCat").value;
+  f.vendor=v==="__new"?norm($("#fVendorNew").value):v;f.cat=c==="__new"?norm($("#fCatNew").value):c;}
+function closeForm(fromPop){if(!U.form)return;U.form=null;$("#sheetHost").innerHTML="";if(!fromPop){try{if(history.state&&history.state.sheet)history.back()}catch(e){}}render()}
+function saveForm(){readForm();const f=U.form;
+  if(!f.name){$("#formErr").innerHTML=`<div class="note">Give the item a name.</div>`;return}
+  if(f.isNew&&!f.vendor){$("#formErr").innerHTML=`<div class="note">Pick who it's ordered through.</div>`;return}
+  const fields={};["name","cat","vendor","status","exp","other","notes"].forEach(k=>{if(f.isNew||f[k]!==f.orig[k])fields[k]=f[k]});
+  const isNew=f.isNew,id=f.id;closeForm();
+  if(!Object.keys(fields).length)return;
+  if(fields.vendor&&!S.lists.vendors.some(v=>same(v,fields.vendor)))S.lists.vendors.push(fields.vendor);
+  if(fields.cat&&!S.lists.cats.some(v=>same(v,fields.cat)))S.lists.cats.push(fields.cat);
+  change(id,fields,isNew);toast(isNew?"Item added":"Saved");}
+
+/* ---------- taps ---------- */
+function copyText(t){const done=()=>toast("List copied");
+  const fallback=()=>{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){toast("Couldn't copy on this phone")}a.remove()};
+  try{navigator.clipboard.writeText(t).then(done,fallback)}catch(e){fallback()}}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,[data-scrim]");if(!t)return;
+  if(t.matches("[data-scrim]")){if(e.target===t)closeForm();return}
+  const d=t.dataset;
+  if(d.close!==undefined){closeForm();return}
+  if(d.tab){U.tab=d.tab;render();window.scrollTo(0,0);return}
+  if(t.id==="sync"){if(connected())sync(true);else{U.tab="more";render();window.scrollTo(0,0)}return}
+  if(d.set){const it=S.items.find(x=>x.id===d.set);if(!it||same(it.status,d.val))return;change(it.id,{status:d.val});toast(it.name+": "+d.val);return}
+  if(d.edit){const it=S.items.find(x=>x.id===d.edit);if(it)openForm(it);return}
+  if(d.group!==undefined){U.open[d.group]=!U.open[d.group];render();return}
+  if(d.filter){U.filter=U.filter===d.filter?"":d.filter;render();return}
+  if(d.groupby){U.group=d.groupby;render();return}
+  if(d.clear!==undefined){U.filter="";U.q="";render();return}
+  if(d.add!==undefined){const i=d.add.indexOf(":"),kind=d.add.slice(0,i),val=d.add.slice(i+1);openForm(null,kind==="vendor"?{vendor:val}:{cat:val});return}
+  if(d.copy!==undefined){const l=S.items.filter(i=>same(i.vendor,d.copy)&&["out","low"].includes(skey(i.status))).sort(byName);
+    copyText((d.copy||"Market")+" order:\n"+l.map(i=>"- "+i.name+" ("+i.status.toLowerCase()+")").join("\n"));return}
+  if(d.pick){readForm();U.form.status=d.pick;const keepNewV=$("#fVendor").value==="__new",keepNewC=$("#fCat").value==="__new";drawForm();
+    if(keepNewV){$("#fVendor").value="__new";$("#fVendorNew").hidden=false;$("#fVendorNew").value=U.form.vendor}
+    if(keepNewC){$("#fCat").value="__new";$("#fCatNew").hidden=false;$("#fCatNew").value=U.form.cat}return}
+  if(d.nodate!==undefined){$("#fExp").value="";return}
+  if(d.save!==undefined){saveForm();return}
+  if(d.syncnow!==undefined){sync(true);return}
+  if(d.savename!==undefined){const v=norm($("#nm").value);if(v){S.name=v;save();toast("Name saved")}return}
+  if(d.savecode!==undefined){S.code=norm($("#code").value).toUpperCase();U.err="";save();render();if(S.code)sync(true);return}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){U.q=e.target.value;render()}});
+document.addEventListener("change",e=>{
+  if(e.target.id==="fVendor"){$("#fVendorNew").hidden=e.target.value!=="__new";if(e.target.value==="__new")$("#fVendorNew").focus()}
+  if(e.target.id==="fCat"){$("#fCatNew").hidden=e.target.value!=="__new";if(e.target.value==="__new")$("#fCatNew").focus()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&U.form)closeForm()});
+window.addEventListener("popstate",()=>{if(U.form)closeForm(true)});
+window.addEventListener("online",()=>{U.err="";sync()});
+window.addEventListener("offline",()=>{U.err="offline";paintSync()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
+setInterval(()=>{if(document.visibilityState==="visible")sync()},90000);
+
+/* ---------- start ---------- */
+load();render();sync();
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+})();
+</script>
+</body>
+</html>
