@@ -1,6 +1,6 @@
 /* Market background helper. It keeps a copy of the app on this phone so it opens with no signal.
    Change VERSION whenever the app's files change; the new copy replaces the old one. */
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const CACHE = "market-" + VERSION;
 const FILES = ["./", "index.html", "config.js", "seed.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
