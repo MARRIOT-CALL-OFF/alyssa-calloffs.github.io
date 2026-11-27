@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alyssa's Room Checklist</title>
+<meta name="theme-color" content="#EA9999">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rooms">
+<meta name="robots" content="noindex">
+<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: sticky pink tool bar (title, search, sections), then one boxed card per room name led by its view picture.
+   One look on purpose: Alyssa's pink with Thanksgiving colors, so no dark version. */
+:root{
+  color-scheme:light;
+  --bg:#fff3ee; --surface:#ffffff; --soft:#fff8f5; --ink:#3a2330; --muted:#77586a; --line:#f0cfd3; --line2:#e2aeb6;
+  --pink:#ea9999; --pink-deep:#c2456b; --pink-tint:#fde4e6; --rose-ink:#8f2747;
+  --lake:#0b61ad; --lake-tint:#e1effb; --lake-edge:#8fc2ec;
+  --mtn:#2c6a3a; --mtn-tint:#e2f0e4; --mtn-edge:#98c9a2;
+  --access:#a84700; --access-tint:#fdeede;
+  --flag:#7d3bb0; --flag-tint:#f2e8fa;
+  --pumpkin:#e07a1f; --gold:#f2b632;
+  --head:"Fredoka","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --shadow:0 2px 0 rgba(194,69,107,.10),0 8px 22px rgba(143,39,71,.10);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill-opacity='.22'%3E%3Cpath fill='%23e07a1f' d='M40 30c8-10 22-8 24 4 2 12-10 20-24 22-4-10-6-18 0-26z'/%3E%3Cpath fill='%23c0392b' d='M160 60c10-6 22 0 20 12s-16 16-28 12c-2-10 0-20 8-24z'/%3E%3Cpath fill='%23f2b632' d='M90 150c6-12 22-12 26 0s-8 22-22 22c-6-8-8-14-4-22z'/%3E%3Cpath fill='%23ea9999' d='M185 170c6-8 18-6 19 3s-9 15-19 15c-3-7-4-12 0-18z'/%3E%3Cpath fill='%23a0522d' d='M20 190c5-8 16-7 18 2s-8 14-18 14c-3-6-3-11 0-16z'/%3E%3C/g%3E%3C/svg%3E");color:var(--ink);font:400 1rem/1.45 var(--body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--pink)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p,ul,dl,dd{margin:0}
+ul{padding:0;list-style:none}
+:focus-visible{outline:3px solid var(--pink-deep);outline-offset:2px}
+.wrap{max-width:66rem;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.ic{width:1.05em;height:1.05em;flex:none;fill:currentColor}
+.pic{display:inline-block;background:#6aa6d8 center/cover no-repeat;flex:none}
+.pic.lake{background-image:url("lake-sm.jpg")}
+.pic.mountain{background-image:url("mountain-sm.jpg");background-color:#5a9464}
+.bigturkey{position:fixed;right:-30px;bottom:-20px;width:min(46vw,340px);opacity:.32;z-index:0;pointer-events:none}
+
+/* tool bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:linear-gradient(180deg,#f6b3b6,var(--pink));border-bottom:3px solid var(--pink-deep)}
+.top-in{display:grid;gap:8px;padding-block:10px 8px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{width:46px;height:42px;flex:none}
+.brand h1{font:700 1.3rem/1.05 var(--head);color:#fff;text-shadow:0 1px 0 var(--rose-ink);min-width:0}
+.brand small{display:block;font:600 .8rem/1.2 var(--body);color:#fff;opacity:.95;text-shadow:none}
+.prog{margin-left:auto;border:0;border-radius:999px;background:#fff;color:var(--rose-ink);font:800 .85rem/1 var(--body);padding:8px 12px;white-space:nowrap}
+.search{position:relative}
+.search input{width:100%;height:46px;border:2px solid var(--pink-deep);border-radius:14px;background:#fff;padding:0 14px;font-size:1rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;text-decoration:none;color:var(--rose-ink);background:#fff;border-radius:999px;padding:8px 14px;font:800 .9rem/1 var(--body)}
+.tabs a[aria-current]{background:var(--rose-ink);color:#fff}
+.tabs b{background:var(--flag);color:#fff;border-radius:999px;padding:1px 7px;font-size:.75rem;margin-left:4px}
+
+main{position:relative;z-index:1;padding-block:14px 60px;display:grid;gap:14px}
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow);display:grid;gap:10px}
+.hello{font:600 1.05rem/1.3 var(--head);color:var(--rose-ink)}
+.meter{height:12px;border-radius:999px;background:var(--pink-tint);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--pumpkin),var(--pink-deep));border-radius:999px;transition:width .2s}
+.row-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem;color:var(--muted)}
+.btn{border:2px solid var(--pink-deep);background:#fff;color:var(--rose-ink);border-radius:999px;padding:7px 14px;font:800 .85rem/1 var(--body)}
+.btn.solid{background:var(--pink-deep);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line2);background:#fff;border-radius:999px;padding:6px 12px 6px 8px;font:700 .88rem/1 var(--body);color:var(--ink);min-height:38px}
+.chip .pic{width:24px;height:24px;border-radius:50%}
+.chip b{color:var(--muted);font-weight:700}
+.chip[aria-pressed="true"]{background:var(--rose-ink);border-color:var(--rose-ink);color:#fff}
+.chip[aria-pressed="true"] b{color:#ffd9df}
+.flabel{font:800 .75rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);align-self:center;margin-right:2px}
+.result{font-weight:700;color:var(--rose-ink)}
+
+/* room-name cards */
+.card{background:var(--surface);border:2.5px solid var(--edge);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.lake{--edge:var(--lake-edge);--tint:var(--lake-tint);--v:var(--lake)}
+.mountain{--edge:var(--mtn-edge);--tint:var(--mtn-tint);--v:var(--mtn)}
+.card-tab{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--tint)}
+.card-tab .pic{width:60px;height:60px;border-radius:12px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.tab-label{font:700 .95rem/1.1 var(--head);letter-spacing:.06em;color:var(--v)}
+.card-main{padding:12px;display:grid;gap:10px;min-width:0}
+.card-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.code{font:700 1.3rem/1.1 var(--mono);letter-spacing:-.01em}
+.cnt{font-weight:800}
+.kind{color:var(--muted)}
+.old{margin-left:auto;font:800 .75rem/1 var(--body);color:var(--muted);white-space:nowrap}
+.old b{font:700 1.3rem/1.1 var(--mono);color:var(--ink);margin-left:4px}
+.desc{color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;padding:5px 11px;font:800 .8rem/1 var(--body);letter-spacing:.03em;background:#fff}
+.pill.a{border-color:var(--access);background:var(--access-tint)}
+.pill.a .ic{color:var(--access)}
+.notes li{display:flex;gap:6px;align-items:flex-start;font-size:.95rem}
+.notes .ic{margin-top:.2em}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.room{display:flex;align-items:stretch;border:2px solid var(--line);border-radius:12px;background:#fff;position:relative;min-width:0}
+.room.done{background:var(--pink-tint);border-color:var(--pink)}
+.room.flag::after{content:"?";position:absolute;top:-8px;right:-6px;width:19px;height:19px;border-radius:50%;background:var(--flag);color:#fff;font:800 .72rem/19px var(--body);text-align:center}
+.tk{display:grid;place-items:center;padding:8px 2px 8px 8px;cursor:pointer}
+.tick{appearance:none;-webkit-appearance:none;width:27px;height:27px;margin:0;border:2.5px solid var(--v,var(--pink-deep));border-radius:8px;background:#fff;cursor:pointer}
+.tick:checked{border-color:var(--pink-deep);background:var(--pink-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/78% no-repeat}
+.num{flex:1;min-width:0;border:0;background:none;text-align:left;padding:7px 8px 7px 6px;display:grid;align-content:center;gap:1px}
+.num .n{font:700 1.15rem/1.1 var(--mono);display:flex;align-items:center;gap:5px}
+.num .n .ic{font-size:.8rem}
+.num .sub{font:600 .75rem/1.1 var(--body);color:var(--muted)}
+.card-foot{font:700 .85rem/1 var(--body);color:var(--muted)}
+@media (min-width:760px){
+  .card{display:grid;grid-template-columns:140px minmax(0,1fr)}
+  .card-tab{flex-direction:column;justify-content:flex-start;text-align:center;padding:14px 10px}
+  .card-tab .pic{width:112px;height:112px;border-radius:14px}
+  .card-main{padding:14px 18px 16px}
+  .brand h1{font-size:1.6rem}
+}
+
+/* floors, lists */
+h2.sec{font:700 1.25rem/1.2 var(--head);color:var(--rose-ink);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+h2.sec small{font:600 .9rem/1.2 var(--body);color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+.tile{display:flex;border:2px solid var(--edge);border-radius:12px;background:#fff;min-width:0}
+.tile.done{background:var(--pink-tint)}
+.tile .num .t{font:700 .78rem/1.2 var(--body);color:var(--v)}
+.tile .num .s{font:600 .78rem/1.2 var(--body);color:var(--muted)}
+.item{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px}
+.item:first-of-type{border-top:0;padding-top:0}
+.item h3{font:800 1rem/1.3 var(--body)}
+.item h3 .code{font-size:1rem}
+.item p{margin-top:2px}
+.web{background:var(--flag-tint);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:.95rem}
+.web a,.src a{color:var(--rose-ink);font-weight:700}
+.goods li{display:flex;gap:8px;padding:3px 0}
+.goods .ic{color:var(--mtn);margin-top:.25em}
+.linkbtn{border:0;background:none;padding:0;color:var(--rose-ink);font-weight:800;text-decoration:underline}
+
+/* room details */
+dialog{border:0;padding:0;background:var(--surface);color:var(--ink);width:min(38rem,100%);max-width:100%;max-height:92vh;max-height:92dvh;border-radius:20px;overflow:auto;box-shadow:0 20px 60px rgba(58,35,48,.45)}
+dialog::backdrop{background:rgba(58,35,48,.55)}
+@media (max-width:640px){dialog{margin:auto 0 0;border-radius:20px 20px 0 0}}
+.hero{height:190px;background:#6aa6d8 center 45%/cover no-repeat;position:relative;display:flex;align-items:flex-end}
+.hero.lake{background-image:url("lake.jpg")}
+.hero.mountain{background-image:url("mountain.jpg");background-position:center 32%;background-color:#5a9464}
+.hero::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(20,14,18,.72))}
+.hero-in{position:relative;z-index:1;color:#fff;padding:12px 16px}
+.hero-in span{font:700 .85rem/1 var(--head);letter-spacing:.1em}
+.hero-in h2{font:700 2rem/1.05 var(--head)}
+.hero-in p{font-weight:700}
+.x{position:absolute;top:10px;right:10px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:var(--rose-ink);font:800 1.3rem/1 var(--body)}
+.sheet{padding:14px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.bigtick{border:2.5px solid var(--pink-deep);background:#fff;color:var(--rose-ink);border-radius:14px;padding:12px;font:800 1.05rem/1 var(--body)}
+.bigtick[aria-pressed="true"]{background:var(--pink-deep);color:#fff}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.facts div{background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px}
+.facts dt{font:800 .72rem/1.2 var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.facts dd{font-weight:800}
+.facts dd.code{font-size:1.05rem}
+.online{font-size:.9rem;color:var(--muted)}
+.nav2{display:flex;justify-content:space-between;gap:8px}
+.empty{text-align:center;padding:24px;color:var(--muted);font-weight:700}
+@media (max-width:640px){#f1,#f2,#f3{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#f1 .chip,#f2 .chip,#f3 .chip,.flabel{flex:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-bed" viewBox="0 0 100 100"><rect x="4" y="22" width="9" height="62"/><rect x="4" y="55" width="92" height="19"/><rect x="87" y="44" width="9" height="40"/><rect x="18" y="36" width="24" height="14" rx="5"/><rect x="47" y="43" width="40" height="12" rx="3"/></symbol>
+<symbol id="i-balcony" viewBox="0 0 100 100"><path d="M7 26h86M5 80h90" stroke="currentColor" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M17 28v50M33.5 28v50M50 28v50M66.5 28v50M83 28v50" stroke="currentColor" stroke-width="7" fill="none"/></symbol>
+<symbol id="i-sofa" viewBox="0 0 100 100"><rect x="17" y="20" width="66" height="31" rx="8"/><rect x="14" y="55" width="72" height="19"/><rect x="2" y="34" width="18" height="40" rx="7"/><rect x="80" y="34" width="18" height="40" rx="7"/><rect x="12" y="74" width="7" height="12"/><rect x="81" y="74" width="7" height="12"/></symbol>
+<symbol id="i-access" viewBox="0 0 100 100"><circle cx="43" cy="12" r="9"/><path d="M43 28v28h27l12 28M43 39h25M48.2 46A26 26 0 1 0 58.5 82" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="i-hearing" viewBox="0 0 100 100"><circle cx="14" cy="50" r="10"/><path d="M37 30.7A30 30 0 0 1 37 69.3M53.8 16.6A52 52 0 0 1 53.8 83.4M70.7 2.4A74 74 0 0 1 70.7 97.6" stroke="currentColor" stroke-width="9.5" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="i-ask" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="currentColor" stroke-width="10"/><path d="M36 40a14 14 0 1 1 22 11c-5 4-8 7-8 13" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/><circle cx="50" cy="78" r="6"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 100 60"><path d="M0 30 30 4v18h40V4l30 26-30 26V38H30v18z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="turkey" viewBox="0 0 200 190">
+<g><ellipse cx="100" cy="52" rx="17" ry="50" fill="#c0392b" transform="rotate(-78 100 128)"/><ellipse cx="100" cy="52" rx="17" ry="50" fill="#e07a1f" transform="rotate(-52 100 128)"/><ellipse cx="100" cy="52" rx="17" ry="50" fill="#f2b632" transform="rotate(-26 100 128)"/><ellipse cx="100" cy="52" rx="17" ry="50" fill="#ea9999"/><ellipse cx="100" cy="52" rx="17" ry="50" fill="#f2b632" transform="rotate(26 100 128)"/><ellipse cx="100" cy="52" rx="17" ry="50" fill="#e07a1f" transform="rotate(52 100 128)"/><ellipse cx="100" cy="52" rx="17" ry="50" fill="#c0392b" transform="rotate(78 100 128)"/></g>
+<path d="M86 166v16m-8 0h14M114 166v16m-8 0h14" stroke="#e07a1f" stroke-width="5" stroke-linecap="round" fill="none"/>
+<ellipse cx="100" cy="132" rx="44" ry="38" fill="#7b4a2a"/><ellipse cx="72" cy="136" rx="15" ry="22" fill="#5f3820"/><ellipse cx="128" cy="136" rx="15" ry="22" fill="#5f3820"/>
+<circle cx="100" cy="84" r="21" fill="#8f5a34"/><circle cx="92" cy="80" r="5" fill="#fff"/><circle cx="108" cy="80" r="5" fill="#fff"/><circle cx="93" cy="81" r="2.4" fill="#2a1a12"/><circle cx="107" cy="81" r="2.4" fill="#2a1a12"/>
+<path d="M92 89h16l-8 11z" fill="#f2b632"/><path d="M103 94c7 2 7 14 0 17-4-4-4-12 0-17z" fill="#d62828"/>
+</symbol>
+</defs></svg>
+
+<svg class="bigturkey" aria-hidden="true"><use href="#turkey"/></svg>
+
+<header class="top"><div class="wrap top-in">
+  <div class="brand">
+    <svg aria-hidden="true"><use href="#turkey"/></svg>
+    <h1>Alyssa's Room Checklist<small>Happy Thanksgiving</small></h1>
+    <button class="prog" id="prog" type="button" aria-label="Rooms ticked">0 / 119</button>
+  </div>
+  <div class="search"><input id="q" type="search" placeholder="Find a room number, room name or old type" autocomplete="off" aria-label="Find a room"></div>
+  <nav class="tabs" id="tabs" aria-label="Sections">
+    <a href="#rooms" data-view="rooms">Rooms</a><a href="#floors" data-view="floors">By floor</a><a href="#accessible" data-view="accessible">Accessible</a><a href="#connecting" data-view="connecting">Connecting</a><a href="#confirm" data-view="confirm">To confirm<b id="cc"></b></a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <section class="panel" id="tools">
+    <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+    <div class="row-actions"><span id="meter-text"></span><button class="btn" id="clear" type="button">Clear all ticks</button><span id="sure" hidden>Clear them all? <button class="btn solid" id="yes" type="button">Yes, clear</button> <button class="btn" id="no" type="button">Keep them</button></span><span id="savenote"></span></div>
+    <div class="chips" id="f1"></div>
+    <div class="chips" id="f2"></div>
+    <div class="chips" id="f3"></div>
+    <div class="result" id="result" aria-live="polite"></div>
+  </section>
+  <div id="view" style="display:grid;gap:14px"></div>
+</main>
+
+<dialog id="sheet" aria-labelledby="st"><div id="sheet-in"></div></dialog>
+
+<script>
+(function(){
+"use strict";
+const D = {"rooms":[{"n":201,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":202,"code":"SU1K0007","pool":"ONBR","beds":"1K","view":"Lake","balc":true,"suite":true,"connect":null,"balcWord":"Balcony","bath":""},{"n":203,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":204,"code":"SU1K0016","pool":"SUIT","beds":"1K+1Q","view":"Lake","balc":true,"suite":true,"connect":null,"balcWord":"Wood balcony","bath":""},{"n":205,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":206,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":207,"code":"RM2KA005","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":208,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":209,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":210,"code":"SU1KA018","pool":"SUIT","beds":"1K+1Q","view":"Lake","balc":true,"suite":true,"connect":null,"balcWord":"Wood balcony","bath":""},{"n":211,"code":"SU1KA009","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":212,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":213,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":214,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":215,"code":"SU1K0017","pool":"DLUX","beds":"1K+1Q","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":216,"code":"SU1KA019","pool":"SUIT","beds":"1K+1Q","view":"Lake","balc":true,"suite":true,"connect":218,"balcWord":"Wood balcony","bath":""},{"n":217,"code":"SU1K0017","pool":"DLUX","beds":"1K+1Q","view":"Mountain","balc":true,"suite":true,"connect":219,"balcWord":"Balcony","bath":""},{"n":218,"code":"SU1KA011","pool":"ONBR","beds":"1K","view":"Lake","balc":true,"suite":true,"connect":216,"balcWord":"Balcony","bath":""},{"n":219,"code":"SU1K0017","pool":"DLUX","beds":"1K+1Q","view":"Mountain","balc":true,"suite":true,"connect":217,"balcWord":"Balcony","bath":""},{"n":301,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":302,"code":"SU1K0007","pool":"ONBR","beds":"1K","view":"Lake","balc":true,"suite":true,"connect":null,"balcWord":"Balcony","bath":""},{"n":303,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":304,"code":"SU1K0015","pool":"ONQQ","beds":"1K+1Q","view":"Lake","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":305,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":306,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":307,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":308,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":309,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":310,"code":"SU1K0015","pool":"ONQQ","beds":"1K+1Q","view":"Lake","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":311,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":312,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":313,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":314,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":315,"code":"SU1K0017","pool":"DLUX","beds":"2Q","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":316,"code":"SU2Q0012","pool":"ONQQ","beds":"2Q","view":"Lake","balc":false,"suite":true,"connect":318,"balcWord":"","bath":""},{"n":317,"code":"SU2Q0013","pool":"DLUX","beds":"2Q","view":"Mountain","balc":false,"suite":true,"connect":319,"balcWord":"","bath":""},{"n":318,"code":"SU1KA010","pool":"KSTE","beds":"1K","view":"Lake","balc":false,"suite":true,"connect":316,"balcWord":"","bath":""},{"n":319,"code":"SU2Q0013","pool":"DLUX","beds":"2Q","view":"Mountain","balc":false,"suite":true,"connect":317,"balcWord":"","bath":""},{"n":320,"code":"RM1K0001","pool":"GENR","beds":"1K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":"Tub"},{"n":322,"code":"RM1K0001","pool":"GENR","beds":"1K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":"Glass standing shower"},{"n":401,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":402,"code":"SU1K0007","pool":"ONBR","beds":"1K","view":"Lake","balc":true,"suite":true,"connect":null,"balcWord":"Balcony","bath":""},{"n":403,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":404,"code":"SU1K0015","pool":"ONQQ","beds":"1K+1Q","view":"Lake","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":405,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":406,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":407,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":408,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":409,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":410,"code":"SU1K0015","pool":"ONQQ","beds":"1K+1Q","view":"Lake","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":411,"code":"SU1KA009","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":412,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":413,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":414,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":415,"code":"SU1K0017","pool":"DLUX","beds":"2Q","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":416,"code":"SU2Q0012","pool":"ONQQ","beds":"2Q","view":"Lake","balc":false,"suite":true,"connect":418,"balcWord":"","bath":""},{"n":417,"code":"SU2Q0013","pool":"DLUX","beds":"2Q","view":"Mountain","balc":false,"suite":true,"connect":419,"balcWord":"","bath":""},{"n":418,"code":"SU1K0006","pool":"KSTE","beds":"1K","view":"Lake","balc":false,"suite":true,"connect":416,"balcWord":"","bath":""},{"n":419,"code":"SU2Q0013","pool":"DLUX","beds":"2Q","view":"Mountain","balc":false,"suite":true,"connect":417,"balcWord":"","bath":""},{"n":501,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":502,"code":"SU1K0007","pool":"ONBR","beds":"1K","view":"Lake","balc":true,"suite":true,"connect":null,"balcWord":"Balcony","bath":""},{"n":503,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":504,"code":"SU1K0015","pool":"ONQQ","beds":"1K+1Q","view":"Lake","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":505,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":506,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":507,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":508,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":509,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":510,"code":"SU1K0015","pool":"ONQQ","beds":"1K+1Q","view":"Lake","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":511,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":512,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":513,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":514,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":515,"code":"SU1K0017","pool":"DLUX","beds":"2Q","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":516,"code":"SU2Q0012","pool":"ONQQ","beds":"2Q","view":"Lake","balc":false,"suite":true,"connect":518,"balcWord":"","bath":""},{"n":517,"code":"SU2Q0013","pool":"DLUX","beds":"2Q","view":"Mountain","balc":false,"suite":true,"connect":519,"balcWord":"","bath":""},{"n":518,"code":"SU1K0006","pool":"KSTE","beds":"1K","view":"Lake","balc":false,"suite":true,"connect":516,"balcWord":"","bath":""},{"n":519,"code":"SU2Q0013","pool":"DLUX","beds":"2Q","view":"Mountain","balc":false,"suite":true,"connect":517,"balcWord":"","bath":""},{"n":520,"code":"RM1K0001","pool":"GENR","beds":"1K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":"Tub"},{"n":521,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":522,"code":"RM1K0001","pool":"GENR","beds":"1K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":"Glass standing shower"},{"n":523,"code":"RM2KA004","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":524,"code":"SU1K0015","pool":"ONQQ","beds":"1K+1Q","view":"Lake","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":525,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":526,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":527,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":528,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":529,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":530,"code":"SU2B0014","pool":"TOBR","beds":"2K","view":"Lake","balc":true,"suite":true,"connect":null,"balcWord":"Corner balcony","bath":""},{"n":601,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":602,"code":"SU1K0007","pool":"ONBR","beds":"1K","view":"Lake","balc":true,"suite":true,"connect":null,"balcWord":"Balcony","bath":""},{"n":603,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":604,"code":"SU1K0015","pool":"ONQQ","beds":"1K+1Q","view":"Lake","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":605,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":606,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":607,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":608,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":609,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":610,"code":"SU1K0015","pool":"ONQQ","beds":"1K+1Q","view":"Lake","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":611,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":612,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":613,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":614,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":615,"code":"SU1K0017","pool":"DLUX","beds":"1K+1Q","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":616,"code":"SU2Q0012","pool":"ONQQ","beds":"2Q","view":"Lake","balc":false,"suite":true,"connect":618,"balcWord":"","bath":""},{"n":617,"code":"SU2Q0013","pool":"DLUX","beds":"2Q","view":"Mountain","balc":false,"suite":true,"connect":619,"balcWord":"","bath":""},{"n":618,"code":"SU1K0006","pool":"KSTE","beds":"1K","view":"Lake","balc":false,"suite":true,"connect":616,"balcWord":"","bath":""},{"n":619,"code":"SU2Q0013","pool":"DLUX","beds":"2Q","view":"Mountain","balc":false,"suite":true,"connect":617,"balcWord":"","bath":""},{"n":620,"code":"RM1K0001","pool":"GENR","beds":"1K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":"Tub"},{"n":621,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":622,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":623,"code":"RM2KA004","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":624,"code":"SU1K0015","pool":"ONQQ","beds":"1K+1Q","view":"Lake","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":625,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":626,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":627,"code":"SU1K0008","pool":"KSTE","beds":"1K","view":"Mountain","balc":false,"suite":true,"connect":null,"balcWord":"","bath":""},{"n":628,"code":"RM2K0002","pool":"ONBT","beds":"2K","view":"Lake","balc":true,"suite":false,"connect":null,"balcWord":"Balcony","bath":""},{"n":629,"code":"RM2K0003","pool":"HOTL","beds":"2K","view":"Mountain","balc":false,"suite":false,"connect":null,"balcWord":"","bath":""},{"n":630,"code":"SU2B0014","pool":"TOBR","beds":"2K","view":"Lake","balc":true,"suite":true,"connect":null,"balcWord":"Corner balcony","bath":""}],"codes":[{"code":"RM1K0001","view":"lake","kind":"","desc":"Room with 1 king bed and a balcony, facing the lake. The smallest room.","pills":[["bed","1 KING",1],["balcony","BALCONY",1],["plain","SMALLEST ROOM",0]],"notes":[[null,"320, 520 and 620 have a tub. 322 and 522 have a glass standing shower."]],"pool":"GENR","online":{"name":"Room, 1 King Bed, Balcony, Lake View","sqft":313,"sleeps":2}},{"code":"RM2K0002","view":"lake","kind":"","desc":"Room with 2 king beds and a balcony, facing the lake.","pills":[["bed","2 KINGS",2],["balcony","BALCONY",1]],"notes":[],"pool":"ONBT","online":{"name":"Room, Multiple Beds, Balcony, Lake View","sqft":420,"sleeps":4}},{"code":"RM2K0003","view":"mountain","kind":"","desc":"Room with 2 king beds, facing the mountains.","pills":[["bed","2 KINGS",2]],"notes":[],"pool":"HOTL","online":{"name":"Room, Multiple Beds, Mountain View","sqft":377,"sleeps":4}},{"code":"RM2KA004","view":"mountain","kind":"","desc":"Accessible room with 2 king beds, facing the mountains. Low tub with grab bars, and hearing accessible.","pills":[["bed","2 KINGS",2],["access","LOW TUB",1],["hearing","HEARING",1]],"notes":[],"pool":"HOTL","online":{"name":"Room, Multiple Beds, Hearing Accessible, Mountain View (Mobility Accessible with Bathtub)","sqft":377,"sleeps":4}},{"code":"RM2KA005","view":"mountain","kind":"","desc":"Accessible room with 2 king beds, facing the mountains. Low tub with grab bars, and hearing accessible.","pills":[["bed","2 KINGS",2],["access","LOW TUB",1],["hearing","HEARING",1]],"notes":[],"pool":"HOTL","online":{"name":"Room, Multiple Beds, Mobility Accessible, Bathtub (Mountain View)","sqft":377,"sleeps":4}},{"code":"SU1K0006","view":"lake","kind":"suite","desc":"Suite with 1 king bed and a sofa bed, facing the lake. No balcony.","pills":[["bed","1 KING",1],["sofa","SOFA BED",1]],"notes":[["access","418 has a roll-in shower. 518 has a low tub."]],"pool":"KSTE","online":{"name":"Suite, 1 King Bed with Sofa bed, Lake View","sqft":431,"sleeps":3}},{"code":"SU1K0007","view":"lake","kind":"suite","desc":"Suite with 1 king bed, a sofa bed and a balcony, facing the lake.","pills":[["bed","1 KING",1],["balcony","BALCONY",1],["sofa","SOFA BED",1]],"notes":[],"pool":"ONBR","online":{"name":"Suite, 1 King Bed with Sofa bed, Balcony, Lake View","sqft":453,"sleeps":3}},{"code":"SU1K0008","view":"mountain","kind":"suite","desc":"Suite with 1 king bed and a sofa bed, facing the mountains.","pills":[["bed","1 KING",1],["sofa","SOFA BED",1]],"notes":[],"pool":"KSTE","online":{"name":"Suite, 1 King Bed with Sofa bed, Mountain View","sqft":431,"sleeps":3}},{"code":"SU1KA009","view":"mountain","kind":"suite","desc":"Hearing accessible suite with 1 king bed and a sofa bed, facing the mountains.","pills":[["bed","1 KING",1],["sofa","SOFA BED",1],["hearing","HEARING",1]],"notes":[],"pool":"KSTE","online":{"name":"Suite, 1 King Bed with Sofa bed, Hearing Accessible, Mountain View","sqft":431,"sleeps":3}},{"code":"SU1KA010","view":"lake","kind":"suite","desc":"Accessible suite with 1 king bed and a sofa bed, facing the lake. Roll-in shower, and hearing accessible. No balcony.","pills":[["bed","1 KING",1],["sofa","SOFA BED",1],["access","ROLL-IN SHOWER",1],["hearing","HEARING",1]],"notes":[],"pool":"KSTE","online":{"name":"Suite, 1 King Bed with Sofa bed, Roll-in Shower, Lake View","sqft":431,"sleeps":3}},{"code":"SU1KA011","view":"lake","kind":"suite","desc":"Accessible suite with 1 king bed, a sofa bed and a balcony, facing the lake. Roll-in shower, and hearing accessible.","pills":[["bed","1 KING",1],["balcony","BALCONY",1],["sofa","SOFA BED",1],["access","ROLL-IN SHOWER",1],["hearing","HEARING",1]],"notes":[],"pool":"ONBR","online":{"name":"Suite, 1 King Bed with Sofa bed, Roll-in Shower, Balcony (Lake View)","sqft":453,"sleeps":3}},{"code":"SU2Q0012","view":"lake","kind":"suite","desc":"Suite with 2 queen beds and a sofa bed, facing the lake. No balcony.","pills":[["bed","2 QUEENS",2],["sofa","SOFA BED",1]],"notes":[],"pool":"ONQQ","online":{"name":"Suite, Multiple Beds, Lake View (2 queen beds)","sqft":496,"sleeps":5}},{"code":"SU2Q0013","view":"mountain","kind":"suite","desc":"Suite with 2 queen beds and a sofa bed, facing the mountains.","pills":[["bed","2 QUEENS",2],["sofa","SOFA BED",1]],"notes":[],"pool":"DLUX","online":{"name":"Suite, Multiple Beds, Mountain View (2 queen beds)","sqft":517,"sleeps":5}},{"code":"SU2B0014","view":"lake","kind":"2-bedroom, 2-bath suite","desc":"2-bedroom, 2-bath suite with 2 king beds, a sofa bed and a corner balcony, facing the lake.","pills":[["bed","2 KINGS",2],["balcony","CORNER BALCONY",1],["sofa","SOFA BED",1]],"notes":[],"pool":"TOBR","online":{"name":"Suite, 2 Bedrooms, Balcony, Lake View","sqft":668,"sleeps":5}},{"code":"SU1K0015","view":"lake","kind":"suite","desc":"Suite with 1 king bed, 1 queen bed and a sofa bed, facing the lake. No balcony.","pills":[["bed","1 KING + 1 QUEEN",2],["sofa","SOFA BED",1]],"notes":[],"pool":"ONQQ","online":{"name":"Suite, Multiple Beds, Lake View (1 king, 1 queen)","sqft":496,"sleeps":5}},{"code":"SU1K0016","view":"lake","kind":"suite","desc":"Suite with 1 king bed, 1 queen bed, a sofa bed and a wood balcony, facing the lake.","pills":[["bed","1 KING + 1 QUEEN",2],["balcony","WOOD BALCONY",1],["sofa","SOFA BED",1]],"notes":[],"pool":"SUIT","online":{"name":"Suite, Multiple Beds, Balcony, Lake View (1 king, 1 queen)","sqft":506,"sleeps":5}},{"code":"SU1K0017","view":"mountain","kind":"suite","desc":"Suite with 1 king bed, 1 queen bed and a sofa bed, facing the mountains.","pills":[["bed","1 KING + 1 QUEEN",2],["sofa","SOFA BED",1]],"notes":[["balcony","217 and 219 have a balcony."],["ask","Check the beds in 315, 415 and 515: the sheet says 2 queens."]],"pool":"DLUX","online":{"name":"Suite, Multiple Beds, Mountain View (1 king, 1 queen)","sqft":517,"sleeps":5}},{"code":"SU1KA018","view":"lake","kind":"suite","desc":"Hearing accessible suite with 1 king bed, 1 queen bed, a sofa bed and a wood balcony, facing the lake.","pills":[["bed","1 KING + 1 QUEEN",2],["balcony","WOOD BALCONY",1],["sofa","SOFA BED",1],["hearing","HEARING",1]],"notes":[],"pool":"SUIT","online":{"name":"Suite, Multiple Beds, Hearing Accessible, Balcony (Lake View)","sqft":506,"sleeps":5}},{"code":"SU1KA019","view":"lake","kind":"suite","desc":"Suite with 1 king bed, 1 queen bed, a sofa bed and a wood balcony, facing the lake.","pills":[["bed","1 KING + 1 QUEEN",2],["balcony","WOOD BALCONY",1],["sofa","SOFA BED",1]],"notes":[],"pool":"SUIT","online":{"name":"Suite, Multiple Beds, Roll-in Shower, Balcony (Lake View)","sqft":506,"sleeps":5}}],"marks":{"418":"access","518":"access","217":"balcony","219":"balcony","315":"ask","415":"ask","515":"ask"},"ada":[[218,"roll"],[318,"roll"],[418,"roll"],[207,"tub"],[518,"tub518"],[523,"tub"],[623,"tub"],[210,"hear"],[211,"hear"],[411,"hear"]],"feat":{"roll":["access","Roll-in shower","1 ADA frame, hearing accessible"],"tub":["access","Low tub, grab bars","1 ADA frame, hearing accessible"],"tub518":["access","Low tub, grab bars",""],"hear":["hearing","Hearing accessible",""]},"pairs":[[216,218],[217,219],[316,318],[317,319],[416,418],[417,419],[516,518],[517,519],[616,618],[617,619]],"confirm":[{"id":"s1","kind":"sheet","rooms":[315,415,515],"code":"SU1K0017","title":"315, 415, 515","text":"This room name is the 1 king + 1 queen suite, but the bed column on the sheet says 2 queens.","online":"Online, this room name is listed with 1 king bed and 1 queen bed. That agrees with the room name, not with the bed column.","links":[["Hotels.com","https://www.hotels.com/ho487112704/courtyard-by-marriott-lake-george-lake-george-united-states-of-america/"]]},{"id":"s2","kind":"sheet","rooms":[418],"code":"SU1K0006","title":"418","text":"Both sheets say roll-in shower, but it has the same room name as 518 and 618. The other roll-in king suite, 318, is SU1KA010.","online":"Online, this room name is a regular king suite with no accessible features. There are three roll-in shower listings online, and they fit the room names of 318, 218 and 216, not 418.","links":[["Hotels.com","https://www.hotels.com/ho487112704/courtyard-by-marriott-lake-george-lake-george-united-states-of-america/"],["Priceline","https://www.priceline.com/hotel-deals/en-us/P3000015966/H33650103/courtyard-by-marriott-lake-george.ssp"]]},{"id":"s3","kind":"sheet","rooms":[518],"code":"SU1K0006","title":"518","text":"The ADA sheet calls it an accessible tub room, but the room sheet's ADA column says No.","online":"Online, this room name has no accessible features, and no king suite is listed with an accessible tub.","links":[["Hotels.com","https://www.hotels.com/ho487112704/courtyard-by-marriott-lake-george-lake-george-united-states-of-america/"]]},{"id":"s4","kind":"sheet","rooms":[618],"code":"SU1K0006","title":"618","text":"Handwritten on the ADA sheet next to 518, but the room sheet shows no accessible features.","online":"Online, this room name has no accessible features. That agrees with the room sheet.","links":[["Hotels.com","https://www.hotels.com/ho487112704/courtyard-by-marriott-lake-george-lake-george-united-states-of-america/"]]},{"id":"s5","kind":"sheet","rooms":[207],"code":"RM2KA005","title":"207","text":"The room sheet says hearing impaired, but the handwritten ADA note marks only 523 and 623.","online":"Online, this room name is listed as mobility accessible with a bathtub, with no mention of hearing. The listing that fits 523 and 623 does say hearing accessible. That agrees with the handwritten note.","links":[["Hotels.com","https://www.hotels.com/ho487112704/courtyard-by-marriott-lake-george-lake-george-united-states-of-america/"],["Priceline","https://www.priceline.com/hotel-deals/en-us/P3000015966/H33650103/courtyard-by-marriott-lake-george.ssp"]]},{"id":"s6","kind":"sheet","rooms":[216],"code":"SU1KA019","title":"216","text":"Its room name has an A like the accessible ones, but neither sheet shows accessible features.","online":"Online, the room type that fits this room name is a suite with a roll-in shower (1 king, 1 queen, sofa bed, balcony, lake view). Two separate listings say so.","links":[["Hotels.com","https://www.hotels.com/ho487112704/courtyard-by-marriott-lake-george-lake-george-united-states-of-america/"],["Priceline","https://www.priceline.com/hotel-deals/en-us/P3000015966/H33650103/courtyard-by-marriott-lake-george.ssp"]]},{"id":"s7","kind":"sheet","rooms":[602],"code":"SU1K0007","title":"602","text":"The Suite column says No. The other four SU1K0007 rooms say Yes.","online":"Online, this room name is a suite, so the No looks like a slip on the sheet.","links":[["Hotels.com","https://www.hotels.com/ho487112704/courtyard-by-marriott-lake-george-lake-george-united-states-of-america/"]]},{"id":"w1","kind":"web","rooms":[217,219],"code":"SU1K0017","title":"217, 219","text":"The room sheet gives these two a balcony. Online, their room name (1 king + 1 queen suite, mountain view) is listed without a balcony.","online":"","links":[["Hotels.com","https://www.hotels.com/ho487112704/courtyard-by-marriott-lake-george-lake-george-united-states-of-america/"],["Priceline","https://www.priceline.com/hotel-deals/en-us/P3000015966/H33650103/courtyard-by-marriott-lake-george.ssp"]]},{"id":"w2","kind":"web","rooms":[218,318,418],"code":"","title":"218, 318, 418","text":"The sheets call these roll-in shower rooms hearing accessible as well. The online listings for the roll-in shower suites mention only the roll-in shower.","online":"","links":[["Hotels.com","https://www.hotels.com/ho487112704/courtyard-by-marriott-lake-george-lake-george-united-states-of-america/"],["Priceline","https://www.priceline.com/hotel-deals/en-us/P3000015966/H33650103/courtyard-by-marriott-lake-george.ssp"]]},{"id":"w3","kind":"web","rooms":[],"code":"","title":"Accessible room count","text":"HotelPlanner lists 3 “handicap rooms” without saying which. The sheets list 10 accessible rooms: 3 with a roll-in shower, 4 with a low tub and 3 that are hearing accessible only.","online":"","links":[["HotelPlanner","https://www.hotelplanner.com/Hotels/254287/Reservations-Courtyard-Marriott-Lake-George-365-Canada-St-12845"]]},{"id":"w4","kind":"web","rooms":[],"code":"","title":"Phone number on the ADA sheet","text":"1-800-627-7468 is listed online as Marriott Bonvoy’s line for account questions. Marriott’s reservations line is 1-888-236-2427, and the hotel’s own number is 518-761-1150.","online":"","links":[["NerdWallet","https://www.nerdwallet.com/article/travel/contact-marriott-bonvoy"],["Marriott phone numbers","https://www.marriott.com/en-us/help/global-phone-reservation-numbers.mi"],["Marriott hotel page","https://www.marriott.com/en-us/hotels/gflcy-courtyard-lake-george/"]]}],"matches":["119 rooms in the hotel.","60 suites. The sheets have 60 suite rooms and 59 standard rooms.","6 floors. The sheets have rooms on floors 2 to 6.","19 room types online, one for each of the 19 room names.","The beds for every room name, including 2 king beds in the standard rooms.","Lake view or mountain view for every room name.","A sofa bed in every suite.","Balcony or no balcony for every room name, apart from 217 and 219.","The 2-bedroom suite: 2 king beds, sofa bed, balcony, lake view.","The accessible features of RM2KA004, SU1KA009, SU1KA010, SU1KA011 and SU1KA018.","RM1K0001 as the smallest room, listed at about 313 square feet."],"unchecked":["Which room numbers belong to which room name. Room numbers are not published online.","Which rooms connect.","Tub or glass standing shower in 320, 322, 520, 522 and 620.","Wood balcony and corner balcony.","The “1 ADA frame” note."],"sources":[["Hotels.com listing (19 room types, 119 rooms, 6 floors)","https://www.hotels.com/ho487112704/courtyard-by-marriott-lake-george-lake-george-united-states-of-america/"],["Priceline listing (room types with square feet)","https://www.priceline.com/hotel-deals/en-us/P3000015966/H33650103/courtyard-by-marriott-lake-george.ssp"],["Travelocity listing (119 rooms, 6 levels)","https://www.travelocity.com/Lake-George-Hotels-Courtyard-By-Marriott-Lake-George.h15191022.Hotel-Information"],["HotelPlanner (119 rooms, 60 suites, 6 floors)","https://www.hotelplanner.com/Hotels/254287/Reservations-Courtyard-Marriott-Lake-George-365-Canada-St-12845"],["Marriott hotel page (accessible features, hotel phone)","https://www.marriott.com/en-us/hotels/gflcy-courtyard-lake-george/"],["Glens Falls Business Journal, 2016 (119 rooms, 60 suites, six stories)","https://www.glensfalls.com/glensfallsbusinessjournal/2016/09/six-story-marriott-hotel-in-lake-george-is-already-being-eyed-for-meetings-conventions/"],["NerdWallet (Marriott phone numbers)","https://www.nerdwallet.com/article/travel/contact-marriott-bonvoy"]],"checkedOn":"November 26, 2026","phone":"1-800-627-7468"};
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ORD = {2:"2nd",3:"3rd",4:"4th",5:"5th",6:"6th"};
+const BEDS = {"2K":"2 kings","1K":"1 king","1K+1Q":"1 king + 1 queen","2Q":"2 queens"};
+const BEDL = {"2K":"2 king beds","1K":"1 king bed","1K+1Q":"1 king bed and 1 queen bed","2Q":"2 queen beds"};
+const VIEWS = ["rooms","floors","accessible","connecting","confirm"];
+const KEY = "alyssa-room-checklist-v1";
+const ic = n => '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
+
+const ROOM = {}, CARD = {}, ADA = {}, FLAGS = {};
+D.codes.forEach(c => { CARD[c.code] = c; c.rooms = []; });
+D.ada.forEach(a => { ADA[a[0]] = D.feat[a[1]]; });
+D.rooms.forEach(r => {
+  r.floor = Math.floor(r.n / 100); r.v = r.view === "Lake" ? "lake" : "mountain"; ROOM[r.n] = r; CARD[r.code].rooms.push(r.n);
+  r.hay = [r.code, r.pool, r.view + " view", BEDS[r.beds], BEDL[r.beds], r.suite ? "suite sofa bed" : "room", r.balc ? "balcony " + r.balcWord : "",
+           ADA[r.n] ? "accessible " + ADA[r.n][1] + " " + ADA[r.n][2] : "", r.connect ? "connecting" : "", ORD[r.floor] + " floor"].join(" ").toLowerCase();
+});
+D.confirm.forEach(it => it.rooms.forEach(n => (FLAGS[n] = FLAGS[n] || []).push(it)));
+const NUMS = D.rooms.map(r => r.n);
+
+// ---- saved on this device
+let saved = {ticks:{}, done:{}}, canSave = true;
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.ticks) saved = {ticks: s.ticks || {}, done: s.done || {}}; } catch (e) { canSave = false; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(saved)); canSave = true; } catch (e) { canSave = false; } note(); }
+function note(){ $("#savenote").textContent = canSave ? "Ticks are saved on this phone or computer." : "This browser can't save ticks, so they reset when the page closes."; }
+
+const ui = {view:"rooms", q:"", f:{view:"", beds:"", floor:0, balc:false, suite:false, access:false, connect:false, open:false}};
+const flagged = n => (FLAGS[n] || []).some(it => !saved.done[it.id]);
+
+function pass(r){
+  const f = ui.f;
+  if (f.view && r.view !== f.view) return false;
+  if (f.beds && r.beds !== f.beds) return false;
+  if (f.floor && r.floor !== f.floor) return false;
+  if (f.balc && !r.balc) return false;
+  if (f.suite && !r.suite) return false;
+  if (f.access && !ADA[r.n]) return false;
+  if (f.connect && !r.connect) return false;
+  if (f.open && saved.ticks[r.n]) return false;
+  return ui.q.toLowerCase().split(/\s+/).filter(Boolean).every(t => /^\d+$/.test(t) ? String(r.n).indexOf(t) === 0 : r.hay.indexOf(t) >= 0);
+}
+const filtering = () => !!(ui.q.trim() || Object.values(ui.f).some(Boolean));
+
+// ---- pieces
+function chipHTML(n, tile){
+  const r = ROOM[n], on = !!saved.ticks[n], mark = D.marks[n];
+  const cls = (tile ? "tile " + r.v : "room") + (on ? " done" : "") + (flagged(n) ? " flag" : "");
+  let inner = '<span class="n">' + n + (mark ? ic(mark) : "") + "</span>";
+  if (tile) inner += '<span class="t">' + r.view + " view" + (r.balc ? " · balcony" : "") + '</span><span class="s">' + BEDS[r.beds] + " · " + r.code + "</span>";
+  else if (r.connect) inner += '<span class="sub">connects ' + r.connect + "</span>";
+  return '<div class="' + cls + '" data-room="' + n + '"><label class="tk"><input type="checkbox" class="tick" id="tick-' + n + '" data-n="' + n + '" aria-label="Tick room ' + n + '"' + (on ? " checked" : "") +
+    '></label><button type="button" class="num" data-open="' + n + '" aria-label="Room ' + n + ' details">' + inner + "</button></div>";
+}
+function pillsHTML(c){
+  return '<ul class="pills">' + c.pills.map(p => '<li class="pill' + (p[0] === "access" || p[0] === "hearing" ? " a" : "") + '">' +
+    (p[0] === "plain" ? "" : ic(p[0]).repeat(p[2])) + esc(p[1]) + "</li>").join("") + "</ul>";
+}
+function cardHTML(c, nums){
+  const notes = c.notes.length ? '<ul class="notes">' + c.notes.map(nt => "<li>" + (nt[0] ? ic(nt[0]) : "") + "<span>" + esc(nt[1]) + "</span></li>").join("") + "</ul>" : "";
+  return '<article class="card ' + c.view + '" data-code="' + c.code + '"><div class="card-tab"><span class="pic ' + c.view + '" role="img" aria-label="' + c.view + ' view"></span><span class="tab-label">' +
+    (c.view === "lake" ? "LAKE" : "MOUNTAIN") + ' VIEW</span></div><div class="card-main"><div class="card-head"><h2 class="code">' + c.code + '</h2><span class="cnt">' + c.rooms.length + " room" + (c.rooms.length === 1 ? "" : "s") +
+    "</span>" + (c.kind ? '<span class="kind">' + esc(c.kind) + "</span>" : "") + '<span class="old">old type<b>' + c.pool + '</b></span></div><p class="desc">' + esc(c.desc) + "</p>" + pillsHTML(c) + notes +
+    '<div class="rooms">' + nums.map(n => chipHTML(n)).join("") + '</div><div class="card-foot" data-tally="' + c.code + '"></div></div></article>';
+}
+const empty = '<p class="panel empty">No rooms match. Clear the search or the filters.</p>';
+
+// ---- views
+const views = {
+  rooms(){
+    const ok = D.rooms.filter(pass).map(r => r.n);
+    const html = D.codes.map(c => { const ns = c.rooms.filter(n => ok.indexOf(n) >= 0); return ns.length ? cardHTML(c, ns) : ""; }).join("");
+    return html || empty;
+  },
+  floors(){
+    const html = [2,3,4,5,6].map(f => {
+      const all = D.rooms.filter(r => r.floor === f), ns = all.filter(pass);
+      if (!ns.length) return "";
+      return '<section class="panel"><h2 class="sec">' + ORD[f] + " floor<small>" + all.length + " rooms · " + all.filter(r => r.v === "lake").length + " lake view · " +
+        all.filter(r => r.v === "mountain").length + ' mountain view</small></h2><div class="tiles">' + ns.map(r => chipHTML(r.n, true)).join("") + "</div></section>";
+    }).join("");
+    return html || empty;
+  },
+  accessible(){
+    const groups = [["Roll-in shower", a => a[1] === "roll"], ["Low tub with grab bars", a => a[1].indexOf("tub") === 0], ["Hearing accessible only", a => a[1] === "hear"]];
+    return groups.map(g => { const rows = D.ada.filter(g[1]);
+      return '<section class="panel"><h2 class="sec">' + ic(g[0][0] === "H" ? "hearing" : "access") + g[0] + "<small>" + rows.length + " rooms</small></h2>" + rows.map(a => { const f = D.feat[a[1]];
+        return '<div class="item"><div style="flex:1;min-width:0"><p><b>' + esc(f[1]) + "</b>" + (f[2] ? ", " + esc(f[2]) : "") + (ROOM[a[0]].connect ? " · connects " + ROOM[a[0]].connect : "") +
+          '</p><div class="tiles" style="margin-top:6px">' + chipHTML(a[0], true) + "</div></div></div>"; }).join("") + "</section>"; }).join("") +
+      '<p class="panel">Phone number written on the ADA sheet: <b>' + esc(D.phone) + "</b></p>";
+  },
+  connecting(){
+    return '<section class="panel"><h2 class="sec">Connecting rooms<small>10 pairs, every one a suite with a sofa bed</small></h2>' + D.pairs.map(p => {
+      const a = ROOM[p[0]];
+      return '<div class="item"><div style="flex:1;min-width:0"><h3>' + p[0] + " + " + p[1] + " · " + a.view + " view" + (a.balc ? " · balconies" : "") + '</h3><div class="tiles" style="margin-top:6px">' +
+        chipHTML(p[0], true) + chipHTML(p[1], true) + "</div></div></div>"; }).join("") + "</section>";
+  },
+  confirm(){
+    const item = it => '<div class="item"><label class="tk" style="padding:2px 0 0"><input type="checkbox" class="tick" id="done-' + it.id + '" data-done="' + it.id + '" aria-label="Sorted out: ' + esc(it.title) + '"' +
+      (saved.done[it.id] ? " checked" : "") + '></label><div style="min-width:0"><h3>' + esc(it.title) + (it.code ? ' · <span class="code">' + it.code + "</span>" : "") + "</h3><p>" + esc(it.text) + "</p>" +
+      (it.online ? '<p class="web"><b>On the internet:</b> ' + esc(it.online) + "</p>" : "") + '<p class="src" style="font-size:.85rem">' + it.rooms.map(n => '<button type="button" class="linkbtn" data-open="' + n + '">Room ' + n + "</button>").join(" · ") +
+      (it.rooms.length ? " · " : "") + it.links.map(l => '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + "</a>").join(" · ") + "</p></div></div>";
+    const list = (t, arr) => '<section class="panel"><h2 class="sec">' + t + "</h2>" + arr.join("") + "</section>";
+    return list("The hotel's own sheets disagree<small>tick each one when it is sorted out</small>", D.confirm.filter(i => i.kind === "sheet").map(item)) +
+      list("The sheets and the internet differ<small>checked " + esc(D.checkedOn) + "</small>", D.confirm.filter(i => i.kind === "web").map(item)) +
+      list("What matched on the internet", ['<ul class="goods">' + D.matches.map(m => "<li>" + ic("check") + "<span>" + esc(m) + "</span></li>").join("") + "</ul>"]) +
+      list("What can't be checked online", ['<ul class="goods">' + D.unchecked.map(m => "<li><span>• " + esc(m) + "</span></li>").join("") + "</ul>",
+        '<p class="online">Each online room type was matched to a room name by its beds, view, balcony and accessible features. The websites do not show the room names themselves.</p>']) +
+      list("Where this came from", ['<ul class="goods src">' + D.sources.map(s => '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + "</a></li>").join("") + "</ul>"]);
+  }
+};
+
+function counts(){
+  const t = NUMS.filter(n => saved.ticks[n]).length;
+  $("#prog").textContent = t + " / 119";
+  $("#bar").style.width = (t / 119 * 100) + "%";
+  $("#meter-text").textContent = t + " of 119 rooms ticked.";
+  document.querySelectorAll("[data-tally]").forEach(el => { const c = CARD[el.dataset.tally]; el.textContent = c.rooms.filter(n => saved.ticks[n]).length + " of " + c.rooms.length + " ticked"; });
+  const open = D.confirm.filter(i => !saved.done[i.id]).length;
+  $("#cc").textContent = open || ""; $("#cc").hidden = !open;
+}
+function render(){
+  document.querySelectorAll("#tabs a").forEach(a => { if (a.dataset.view === ui.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  $("#tools").hidden = false;
+  document.querySelectorAll("#f1,#f2,#f3,#result").forEach(el => { el.hidden = !(ui.view === "rooms" || ui.view === "floors"); });
+  $("#view").innerHTML = views[ui.view]();
+  const n = D.rooms.filter(pass).length;
+  $("#result").textContent = filtering() ? n + " of 119 rooms match." : "Showing all 119 rooms. Tap a box to tick a room, or tap its number for the details.";
+  counts();
+}
+function filters(){
+  const c = k => D.rooms.filter(k).length, f = ui.f;
+  const chip = (key, val, label, n, pic) => '<button type="button" class="chip" data-f="' + key + '" data-v="' + val + '" aria-pressed="' + (f[key] === val) + '">' + (pic || "") + label + " <b>" + n + "</b></button>";
+  $("#f1").innerHTML = chip("view", "Lake", "Lake view", c(r => r.v === "lake"), '<span class="pic lake"></span>') + chip("view", "Mountain", "Mountain view", c(r => r.v === "mountain"), '<span class="pic mountain"></span>') +
+    [["balc", "Balcony", r => r.balc, "balcony"], ["suite", "Sofa bed", r => r.suite, "sofa"], ["access", "Accessible", r => ADA[r.n], "access"], ["connect", "Connecting", r => r.connect, "arrow"]].map(x =>
+      '<button type="button" class="chip" data-f="' + x[0] + '" data-v="1" aria-pressed="' + !!f[x[0]] + '">' + ic(x[3]) + x[1] + " <b>" + c(x[2]) + "</b></button>").join("") +
+    '<button type="button" class="chip" data-f="open" data-v="1" aria-pressed="' + !!f.open + '">Not ticked yet</button>';
+  $("#f2").innerHTML = '<span class="flabel">Beds</span>' + Object.keys(BEDS).map(b => chip("beds", b, BEDS[b], c(r => r.beds === b))).join("");
+  $("#f3").innerHTML = '<span class="flabel">Floor</span>' + [2,3,4,5,6].map(fl => '<button type="button" class="chip" data-f="floor" data-v="' + fl + '" aria-pressed="' + (f.floor === fl) + '">' + ORD[fl] + " <b>" + c(r => r.floor === fl) + "</b></button>").join("") +
+    (filtering() ? '<button type="button" class="btn" id="clearf">Clear filters</button>' : "");
+}
+
+// ---- room details
+const sheet = $("#sheet");
+let current = 0;
+function fact(k, v){ return "<div><dt>" + k + "</dt><dd>" + v + "</dd></div>"; }
+function openRoom(n){
+  const r = ROOM[n], c = CARD[r.code], a = ADA[n], i = NUMS.indexOf(n), on = !!saved.ticks[n];
+  current = n;
+  const lead = (r.suite ? (c.kind && c.kind !== "suite" ? "A " + c.kind : "Suite") : "Room") + " on the " + ORD[r.floor] + " floor, facing the " + (r.v === "lake" ? "lake" : "mountains") + ". " +
+    BEDL[r.beds].replace(/^./, m => m.toUpperCase()) + (r.suite ? ", plus a sofa bed" : "") + ". " + (r.balc ? r.balcWord + "." : "No balcony.") + (a ? " " + a[1] + "." : "") + (r.connect ? " Connects to " + r.connect + "." : "");
+  const flags = (FLAGS[n] || []).map(it => '<p class="web"><b>To confirm:</b> ' + esc(it.text) + (it.online ? " <b>On the internet:</b> " + esc(it.online) : "") + "</p>").join("");
+  $("#sheet-in").innerHTML = '<div class="hero ' + r.v + '"><button type="button" class="x" data-close aria-label="Close">×</button><div class="hero-in"><span>' + r.view.toUpperCase() + ' VIEW</span><h2 id="st">Room ' + n +
+    "</h2><p>" + ORD[r.floor] + " floor · " + r.code + " · old type " + r.pool + '</p></div></div><div class="sheet"><button type="button" class="bigtick" id="bt" aria-pressed="' + on + '">' + (on ? "Ticked. Tap to untick" : "Tick room " + n) +
+    "</button><p>" + esc(lead) + '</p><dl class="facts">' + fact("Room name", '<span class="code">' + r.code + "</span>") + fact("Old type", '<span class="code">' + r.pool + "</span>") + fact("Beds", BEDL[r.beds]) +
+    fact("Sofa bed", r.suite ? "Yes" : "No") + fact("Balcony", r.balc ? r.balcWord : "No") + fact("View", r.view) + fact("Accessible", a ? esc(a[1] + (a[2] ? ", " + a[2] : "")) : "Nothing listed") +
+    (r.bath ? fact("Bathroom", esc(r.bath)) : "") + fact("Connects to", r.connect ? '<button type="button" class="linkbtn" data-open="' + r.connect + '">Room ' + r.connect + "</button>" : "No") + "</dl>" + flags +
+    '<p class="online">Listed online as “' + esc(c.online.name) + "”, about " + c.online.sqft + " sq ft, sleeps " + c.online.sleeps + '. That line is from travel websites, not from the hotel\'s sheets.</p><div><p class="flabel" style="margin-bottom:6px">All ' +
+    c.rooms.length + " " + r.code + ' rooms</p><div class="chips">' + c.rooms.map(m => '<button type="button" class="chip" data-open="' + m + '" aria-pressed="' + (m === n) + '">' + m + "</button>").join("") +
+    '</div></div><div class="nav2"><button type="button" class="btn" data-open="' + NUMS[(i + 118) % 119] + '">‹ Room ' + NUMS[(i + 118) % 119] + '</button><button type="button" class="btn" data-open="' + NUMS[(i + 1) % 119] + '">Room ' + NUMS[(i + 1) % 119] + " ›</button></div></div>";
+  if (!sheet.open) { try { sheet.showModal(); } catch (e) { sheet.setAttribute("open", ""); } }
+  sheet.scrollTop = 0;
+}
+function setTick(n, on){
+  if (on) saved.ticks[n] = 1; else delete saved.ticks[n];
+  save();
+  document.querySelectorAll('[data-room="' + n + '"]').forEach(el => { el.classList.toggle("done", on); $(".tick", el).checked = on; });
+  if (current === n && sheet.open) { const b = $("#bt"); if (b) { b.setAttribute("aria-pressed", on); b.textContent = on ? "Ticked. Tap to untick" : "Tick room " + n; } }
+  counts();
+}
+
+// ---- events
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.matches(".tick[data-n]")) setTick(+t.dataset.n, t.checked);
+  else if (t.matches(".tick[data-done]")) { if (t.checked) saved.done[t.dataset.done] = 1; else delete saved.done[t.dataset.done]; save(); counts(); }
+});
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t === sheet || t.closest("[data-close]")) { sheet.close(); return; }
+  const o = t.closest("[data-open]"); if (o) { openRoom(+o.dataset.open); return; }
+  if (t.closest("#bt")) { setTick(current, !saved.ticks[current]); return; }
+  const f = t.closest("[data-f]");
+  if (f) { const k = f.dataset.f, v = k === "floor" ? +f.dataset.v : (k === "view" || k === "beds") ? f.dataset.v : true; ui.f[k] = ui.f[k] === v ? (typeof v === "boolean" ? false : k === "floor" ? 0 : "") : v; filters(); render(); return; }
+  if (t.closest("#clearf")) { ui.f = {view:"", beds:"", floor:0, balc:false, suite:false, access:false, connect:false, open:false}; ui.q = ""; $("#q").value = ""; filters(); render(); return; }
+  if (t.closest("#clear")) { $("#sure").hidden = false; $("#clear").hidden = true; return; }
+  if (t.closest("#no") || t.closest("#yes")) { if (t.closest("#yes")) { saved.ticks = {}; save(); render(); } $("#sure").hidden = true; $("#clear").hidden = false; return; }
+  if (t.closest("#prog")) { location.hash = "rooms"; window.scrollTo(0, 0); }
+});
+$("#q").addEventListener("input", e => { ui.q = e.target.value; if (ui.view !== "rooms" && ui.view !== "floors") { ui.view = "rooms"; } filters(); render(); });
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter" && ROOM[ui.q.trim()]) openRoom(+ui.q.trim()); });
+function route(){ const h = location.hash.slice(1); ui.view = VIEWS.indexOf(h) >= 0 ? h : "rooms"; render(); window.scrollTo(0, 0); }
+window.addEventListener("hashchange", route);
+note(); filters(); route();
+})();
+</script>
+
+<div id="gate" hidden style="position:fixed;inset:0;z-index:99;background:#fff3ee;place-items:center;padding:24px">
+ <form id="gf" style="width:min(22rem,100%);background:#fff;border:3px solid #c2456b;border-radius:20px;padding:22px;display:grid;gap:12px;text-align:center;font-family:Nunito,system-ui,sans-serif">
+  <svg viewBox="0 0 200 190" style="width:90px;margin:auto" aria-hidden="true"><use href="#turkey"/></svg>
+  <h2 style="font:700 1.4rem Fredoka,system-ui,sans-serif;color:#8f2747;margin:0">Alyssa's Room Checklist</h2>
+  <label for="gc" style="font-weight:700">Type your code</label>
+  <input id="gc" inputmode="numeric" autocomplete="off" style="height:52px;border:2px solid #c2456b;border-radius:14px;text-align:center;font:700 1.5rem ui-monospace,monospace;letter-spacing:.3em">
+  <button style="height:50px;border:0;border-radius:14px;background:#c2456b;color:#fff;font-weight:800;font-size:1.05rem">Open</button>
+  <p id="gm" style="margin:0;color:#a84700;font-weight:700;min-height:1.3em"></p>
+ </form>
+</div>
+<script>
+(function(){var K="alyssa-rooms-unlocked",H="41d4ba33783702c4752e1be80fcc3dae9afca2d1fc092a6a481aa546f363ae4a",g=document.getElementById("gate"),ok=false;
+try{ok=localStorage.getItem(K)===H}catch(e){}
+if(ok)return;g.hidden=false;g.style.display="grid";
+document.getElementById("gf").addEventListener("submit",function(e){e.preventDefault();
+ var v=document.getElementById("gc").value.trim();
+ crypto.subtle.digest("SHA-256",new TextEncoder().encode("alyssa-rooms:"+v)).then(function(b){
+  var x=Array.from(new Uint8Array(b)).map(function(n){return n.toString(16).padStart(2,"0")}).join("");
+  if(x===H){try{localStorage.setItem(K,H)}catch(e){}g.remove()}else{document.getElementById("gm").textContent="That code didn't match. Try again."}});});
+})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body></html>
