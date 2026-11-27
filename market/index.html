@@ -147,7 +147,7 @@ textarea.input{min-height:74px;resize:vertical}
 <script>
 (function(){
 "use strict";
-const VERSION="1.0.1";
+const VERSION="1.0.2";
 const CFG=window.MARKET_CONFIG||{};
 const SEED=window.MARKET_SEED||{items:[],lists:{statuses:["In stock","Low","Sold out","No orders for now"],vendors:[],cats:[],soonDays:30,watchDays:90}};
 const KEY="market.v1";
@@ -158,14 +158,14 @@ const SPARE=[["#38761D","#D9EAD3"],["#7F6000","#FFF2CC"],["#741B47","#F4D7E6"],[
 
 /* ---------- saved on this phone ---------- */
 let S={items:[],lists:SEED.lists,outbox:[],name:"Alyssa",code:"",lastOk:0,seeded:false};
-const U={tab:"items",group:"vendor",filter:"",q:"",open:{},busy:false,err:"",form:null};
+const U={tab:"items",group:"vendor",filter:"",q:"",open:{},busy:false,err:"",form:null,only:""};
 function load(){
   let d=null;
   try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){d=null}
   if(d&&Array.isArray(d.items)){S=Object.assign(S,d)}
   else{S.items=SEED.items.map(x=>Object.assign({},x));S.lists=JSON.parse(JSON.stringify(SEED.lists));S.seeded=true}
   if(!S.lists||!S.lists.statuses)S.lists=JSON.parse(JSON.stringify(SEED.lists));
-  try{const u=new URL(location.href);const k=u.searchParams.get("k");if(k){S.code=k.trim().toUpperCase();u.searchParams.delete("k");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
+  try{const u=new URL(location.href);const k=u.searchParams.get("k"),i=u.searchParams.get("i");if(i)U.only=i.trim();if(k){S.code=k.trim().toUpperCase();u.searchParams.delete("k")}if(k||i){u.searchParams.delete("i");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
   save();
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -276,7 +276,15 @@ function groupHTML(title,list,gkey,kind){
     ${open?`<div class="gbody">${list.map(i=>itemHTML(i,kind!=="vendor")).join("")}<button class="addrow" type="button" data-add="${esc(kind)}:${esc(title)}">+ Add an item to ${esc(title||"this group")}</button></div>`:""}
   </section>`;
 }
+function vScanned(){
+  const it=S.items.find(x=>same(x.id,U.only));
+  return `<div class="view"><section class="card group open" style="${it?vstyle(it.vendor):""}">
+    <div class="ghead" style="padding-right:14px"><span class="gbar"></span><span><span class="gmeta">Scanned item</span><br><span class="gname">${esc(it?it.vendor:"Not found")}</span></span></div>
+    <div class="gbody">${it?itemHTML(it,false):`<div class="empty"><b>That code isn't on the list</b>The item may have been added on another phone. Check the sheet from More, then scan again.</div>`}</div></section>
+    <button class="btn primary" type="button" data-clear>Show the whole list</button></div>`;
+}
 function vItems(){
+  if(U.only)return vScanned();
   let list=S.items.slice();
   if(U.filter)list=list.filter(i=>skey(i.status)===U.filter);
   if(U.q){const q=U.q.toLowerCase();list=list.filter(i=>(i.name+" "+i.vendor+" "+i.cat).toLowerCase().includes(q))}
@@ -386,14 +394,14 @@ document.addEventListener("click",e=>{
   if(t.matches("[data-scrim]")){if(e.target===t)closeForm();return}
   const d=t.dataset;
   if(d.close!==undefined){closeForm();return}
-  if(d.tab){U.tab=d.tab;render();window.scrollTo(0,0);return}
+  if(d.tab){if(d.tab==="items"&&U.tab==="items")U.only="";U.tab=d.tab;render();window.scrollTo(0,0);return}
   if(t.id==="sync"){if(connected())sync(true);else{U.tab="more";render();window.scrollTo(0,0)}return}
   if(d.set){const it=S.items.find(x=>x.id===d.set);if(!it||same(it.status,d.val))return;change(it.id,{status:d.val});toast(it.name+": "+d.val);return}
   if(d.edit){const it=S.items.find(x=>x.id===d.edit);if(it)openForm(it);return}
   if(d.group!==undefined){U.open[d.group]=!U.open[d.group];render();return}
   if(d.filter){U.filter=U.filter===d.filter?"":d.filter;render();return}
   if(d.groupby){U.group=d.groupby;render();return}
-  if(d.clear!==undefined){U.filter="";U.q="";render();return}
+  if(d.clear!==undefined){U.filter="";U.q="";U.only="";render();return}
   if(d.add!==undefined){const i=d.add.indexOf(":"),kind=d.add.slice(0,i),val=d.add.slice(i+1);openForm(null,kind==="vendor"?{vendor:val}:{cat:val});return}
   if(d.copy!==undefined){const l=S.items.filter(i=>same(i.vendor,d.copy)&&["out","low"].includes(skey(i.status))).sort(byName);
     copyText((d.copy||"Market")+" order:\n"+l.map(i=>"- "+i.name+" ("+i.status.toLowerCase()+")").join("\n"));return}
